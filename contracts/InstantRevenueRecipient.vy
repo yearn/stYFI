@@ -314,6 +314,17 @@ def sweep(_token: address, _amount: uint256 = max_value(uint256)):
     assert extcall IERC20(_token).transfer(msg.sender, amount, default_return_value=True)
 
 @external
+def recovery_auction_call(_data: Bytes[2048]):
+    """
+    @notice Call a function on the recovery auction contract
+    @param _data Calldata
+    @dev Can only be called by management
+    """
+    assert msg.sender == self.management
+
+    raw_call(self.recovery_auction.address, _data)
+
+@external
 def kill():
     """
     @notice Kill the revenue recipient, making it unable to accept or redistribute revenue

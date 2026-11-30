@@ -161,13 +161,17 @@ def test_to_yeth(chain, project, deployer, alice, bob, token, vault, recipient):
         recipient.to_yeth_recovery(2 * UNIT + 1, sender=alice)
 
 def test_to_yeth_permissionless(chain, project, deployer, alice, bob, charlie, token, vault, recipient):
-    factory = Contract("0xbC587a495420aBB71Bbd40A0e291B64e80117526")
+    factory = Contract("0x55B3830B4D85e6868c73f00A2e857e9AdbF89568")
     auction = factory.createNewAuction("0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2", bob, sender=deployer).return_value
     auction = project.MockAuction.at(auction)
-    auction.enable(vault, sender=deployer)
 
     recipient.set_operator(alice, sender=deployer)
     recipient.set_recovery_auction(auction, sender=deployer)
+
+    auction.transferGovernance(recipient, sender=deployer)
+    recipient.recovery_auction_call(auction.acceptGovernance.encode_input(), sender=deployer)
+    recipient.recovery_auction_call(auction.setGovernanceOnlyKick.encode_input(True), sender=deployer)
+    recipient.recovery_auction_call(auction.enable.encode_input(vault), sender=deployer)
 
     token.mint(deployer, 30 * UNIT, sender=deployer)
     token.approve(vault, 30 * UNIT, sender=deployer)
